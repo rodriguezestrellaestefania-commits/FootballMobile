@@ -1,0 +1,258 @@
+:root {
+    --df-MainDark: #124a35;
+    --df-MainRegular: #076044;
+    --df-MainMedium: #147251;
+    --df-MainLight: #217956;
+    --df-MainLight2: #a4d5b8;
+    --df-MainLight3: #ceead9;
+    --df-MainLight4: #e7f4ec;
+    --football-ink: #123226;
+    --football-green: #075c42;
+    --football-card: #fffdf8;
+    --football-border: #ddd9cd;
+    --football-hover: #eff3e9;
+    --football-icon-bg: #e1ece0;
+    --football-bar: #eaece1;
+    --football-focus: #087451;
+    --football-shadow: 0 2px 6px rgba(16, 46, 37, .07);
+}
+
+.FootballHero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 20px 0 22px;
+    padding: clamp(24px, 6vw, 56px);
+    border-radius: 12px;
+    color: #fff;
+    background: #18392c;
+    box-shadow: var(--football-shadow);
+}
+
+.FootballHero::after {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: -34px;
+    width: 280px;
+    height: 190px;
+    border: 2px solid rgba(255, 255, 255, .16);
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at center, transparent 33px, rgba(255, 255, 255, .16) 34px 35px, transparent 36px),
+        linear-gradient(90deg, transparent 49.6%, rgba(255, 255, 255, .16) 49.6% 50.4%, transparent 50.4%);
+    transform: translateY(-50%) rotate(-18deg);
+    content: "";
+}
+
+.FootballHero h1 {
+    margin: 0;
+    font-size: clamp(30px, 5vw, 50px);
+    letter-spacing: -.035em;
+    line-height: 1.1;
+}
+
+.FootballHero p {
+    margin: 12px 0 0;
+    color: #dcf6e8;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.FootballDashboard .FootballCard.WebButton button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 82px;
+    margin-bottom: 10px;
+    padding: 12px;
+    border: 1px solid var(--football-border);
+    border-radius: 10px;
+    background: var(--football-card);
+    color: var(--football-ink);
+    box-shadow: var(--football-shadow);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    text-transform: none;
+}
+
+.FootballDashboard .FootballCard.WebButton button::before {
+    display: grid;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--football-icon-bg);
+    color: var(--football-green);
+    margin: 0;
+    font: 20px/1 'material-icons';
+    content: var(--football-icon);
+}
+
+.FootballCardLiga { --football-icon: '\234'; }
+.FootballCardEquipo { --football-icon: '\26'; }
+.FootballCardJugador { --football-icon: '\29'; }
+.FootballCardPosicion { --football-icon: '\24'; }
+
+.FootballDashboard .FootballCard.WebButton button:hover {
+    border-color: var(--football-focus);
+    background: var(--football-hover);
+}
+
+.FootballDashboard .FootballCard.WebButton button:focus-visible {
+    outline: 2px solid var(--football-focus);
+    outline-offset: -3px;
+}
+
+.HeaderPanel {
+    border-bottom: 3px solid #087451;
+}
+
+.MobileList.WebList > .WebCon_Inner {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+
+body.df-Dark {
+    --df-MainDark: #183b2c;
+    --df-MainRegular: #24533d;
+    --df-MainMedium: #2d654a;
+    --df-MainLight: #37765a;
+    --df-MainLight2: #9ac7ad;
+    --df-MainLight3: #c5e1d1;
+    --df-MainLight4: #e6f4eb;
+    --df-BtnBackgroundColor: #2d6d50;
+    --df-TxtLinkColor: #97e1bb;
+    --football-ink: #e5f4ec;
+    --football-green: #b7efd1;
+    --football-card: #1c3028;
+    --football-border: #3a5549;
+    --football-hover: #284337;
+    --football-icon-bg: #2b493c;
+    --football-bar: #294438;
+    --football-focus: #97e1bb;
+    --football-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+}
+
+.HeaderPanel .WebContainer {
+    background-color: var(--football-bar);
+}
+
+.MobileList.WebList > .WebCon_Inner {
+    border: 1px solid var(--football-border);
+}
+
+.LoginBackground.WebApp {
+    background: #18392c;
+}
+
+.LoginBackground .LoginView .WebCon_ContentWrp {
+    box-sizing: border-box;
+    border: 1px solid var(--football-border);
+    border-radius: 12px;
+    background: var(--football-card);
+    box-shadow: var(--football-shadow);
+}
+
+.LoginView .WebForm input {
+    min-height: 46px;
+}
+
+.LoginView .WebButton button {
+    min-height: 46px;
+    border-radius: 10px;
+    background: #086348;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: .03em;
+}
+
+.LoginView .WebButton.Web_Enabled button:hover {
+    background: #064d38;
+}
+
+.LoginView .WebButton button:focus-visible {
+    outline: 2px solid var(--football-focus);
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .FootballHero::after {
+        right: -120px;
+    }
+}
+
+.MobileList.WebList .WebList_Head {
+    background: var(--football-bar);
+}
+
+.MobileList.WebList .WebList_Head .WebList_ColCap {
+    color: var(--football-ink);
+    font-weight: 600;
+}
+
+.MobileList.WebList .WebList_Body .WebList_Row td {
+    padding-block: 10px;
+}
+
+.FootballRecord .WebForm > .WebCon_Inner {
+    margin-bottom: 12px;
+}
+
+.FootballRecord .WebForm label {
+    color: var(--football-ink);
+    font-weight: 600;
+}
+
+.FootballRecord .WebForm input {
+    min-height: 44px;
+}
+
+.WebApp {
+    accent-color: var(--df-MainRegular);
+}
+
+.WebDropZone::before {
+    background: rgba(7, 96, 68, .52);
+}
+
+.WebFileFrm.WebControl div.WebFrm_Wrapper.WebUp_DragHover {
+    box-shadow: 0 0 5px var(--football-focus);
+}
+
+.WebBaseSelectionForm.WebSuggestions .WebSug_SearchInput:focus {
+    box-shadow: 0 0 0 1px rgba(7, 96, 68, .22), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+.DfDragDrop_PlaceHolder {
+    background: var(--football-hover) !important;
+}
+
+.WebCon_DropZone {
+    outline-color: var(--football-focus);
+}
+
+.WebCon_DragHover,
+.WebPanel.WebCon_DragHover > div.WebCon_Sizer > div.WebCon_Content,
+.WebCon_DragHover > div.WebCon_Inner,
+.WebCon_DragHover > div.WebCon_Inner > div > div.WebContainer,
+.WebList .WebList_Moving,
+.WebGrid .WebList_Moving {
+    background-color: var(--football-hover);
+}
+
+.WebMultiSelectList.WebGrid.WebCon_Focus .WebList_Row.WebList_MultiSelected, 
+.WebMultiSelectList.WebList.WebCon_Focus .WebList_Row.WebList_MultiSelected, 
+.WebMultiSelectList.WebGrid.WebCon_Focus .WebList_Row.WebList_Selected.WebList_MultiSelected, 
+.WebMultiSelectList.WebList.WebCon_Focus .WebList_Row.WebList_Selected.WebList_MultiSelected,
+.WebMultiSelectList.WebGrid.WebCon_Focus > div > div > div > div > .WebList_Body.WebList_ShowSelected > .WebList_Row.WebList_Selected.WebList_MultiSelected, 
+.WebMultiSelectList.WebList.WebCon_Focus > div > div > div > div > .WebList_Body.WebList_ShowSelected > .WebList_Row.WebList_Selected.WebList_MultiSelected, 
+.WebMultiSelectList.WebGrid.WebCon_Focus > div > div > div > div > .WebList_Body.WebList_ShowSelected > div > div > .WebList_Row.WebList_Selected.WebList_MultiSelected, 
+.WebMultiSelectList.WebList.WebCon_Focus > div > div > div > div > .WebList_Body.WebList_ShowSelected > div > div > .WebList_Row.WebList_Selected.WebList_MultiSelected {
+    background-color: var(--df-RowSelectionColor);
+}

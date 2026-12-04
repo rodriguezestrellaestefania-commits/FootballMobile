@@ -1,0 +1,86 @@
+
+// SelectPosicion.wo
+// Posiciones
+//
+
+Use cWebView.pkg
+Use cWebList.pkg
+Use cWebMenuGroup.pkg
+Use cWebMenuItem.pkg
+Use cWebColumn.pkg
+
+Use cposicionDataDictionary.dd
+
+Object oSelectPosicion is a cWebView
+    Set psCaption to "Posiciones"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtSelect
+    Set piColumnCount to 12
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Set Main_DD to oposicion_DD
+    Set Server to oposicion_DD
+
+    Object oList is a cWebList
+        Set piColumnSpan to 0
+        Set psCSSClass to "MobileList"
+        Set pbServerOnRowClick to False
+        Set pbFillHeight to True
+        Set pbShowHeader to True
+        Set piSortColumn to 0
+
+        Object oposicionID is a cWebColumn
+            Entry_Item posicion.ID
+            Set psCaption to "ID"
+            Set piWidth to 124
+        End_Object
+
+        Object oposicionNombre is a cWebColumn
+            Entry_Item posicion.Nombre
+            Set psCaption to "Nombre"
+            Set piWidth to 621
+        End_Object
+
+    End_Object
+
+    Object oActionGroup is a cWebMenuGroup
+
+        Object oSearch is a cWebMenuItem
+            Set psCSSClass to "WebPromptMenuItem"
+            Set psCaption to "Buscar"
+
+            Procedure OnClick
+                Send Search of oList
+            End_Procedure
+
+        End_Object
+
+    End_Object
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+
+        Case Begin
+
+            Case (NavigateData.eNavigateType = nfFromParent)
+                Case Break
+
+            Case (NavigateData.eNavigateType = nfFromChild)
+                Case Break
+
+            Case (NavigateData.eNavigateType = nfFromMain)
+                Case Break
+
+            Case Else
+                // SPRINT 2 - UNDEFINED
+                Send RefreshListFromDD of oList
+                Case Break
+
+        Case End
+
+    End_Procedure
+
+End_Object

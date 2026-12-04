@@ -1,0 +1,80 @@
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebHtmlBox.pkg
+Use cWebButton.pkg
+
+Object oDashboard is a cWebView
+    Set piMaxWidth to 1024
+    Set psCaption to "Inicio"
+    Set peViewType to vtUndefined
+    Set pbShowCaption to False
+    Set psCSSClass to "FootballDashboard"
+
+    Object oMainPanel is a cWebPanel
+        Set piColumnCount to 4
+        WebSetResponsive piColumnCount rmMobile to 1
+        WebSetResponsive piColumnCount rmTabletPortrait to 2
+
+        Object oWelcome is a cWebHtmlBox
+            Set piColumnSpan to 0
+            Set psCSSClass to "FootballWelcome"
+
+            Procedure OnLoad
+                String sUser
+                Move (htmlEncode(psUserName(SessionManager(Self)))) to sUser
+                Send UpdateHTML ('<div class="FootballHero">' + ;
+                                 '<h1>Football Manager</h1>' + ;
+                                 '<p>Hola, ' + sUser + '</p>' + ;
+                                 '</div>')
+            End_Procedure
+        End_Object
+
+        Object oOpenLiga is a cWebButton
+            Set psCaption to "Ligas"
+            Set psCSSClass to "FootballCard FootballCardLiga"
+            Set pbServerOnClick to True
+            Procedure OnClick
+                Handle hoView
+
+                Get WebObjectByName "oSelectLiga" True to hoView
+                If (hoView > 0) Send NavigatePathBegin hoView False
+            End_Procedure
+        End_Object
+
+        Object oOpenEquipo is a cWebButton
+            Set psCaption to "Equipos"
+            Set psCSSClass to "FootballCard FootballCardEquipo"
+            Set pbServerOnClick to True
+            Procedure OnClick
+                Handle hoView
+
+                Get WebObjectByName "oSelectEquipo" True to hoView
+                If (hoView > 0) Send NavigatePathBegin hoView False
+            End_Procedure
+        End_Object
+
+        Object oOpenJugador is a cWebButton
+            Set psCaption to "Jugadores"
+            Set psCSSClass to "FootballCard FootballCardJugador"
+            Set pbServerOnClick to True
+            Procedure OnClick
+                Handle hoView
+
+                Get WebObjectByName "oSelectJugador" True to hoView
+                If (hoView > 0) Send NavigatePathBegin hoView False
+            End_Procedure
+        End_Object
+
+        Object oOpenPosicion is a cWebButton
+            Set psCaption to "Posiciones"
+            Set psCSSClass to "FootballCard FootballCardPosicion"
+            Set pbServerOnClick to True
+            Procedure OnClick
+                Handle hoView
+
+                Get WebObjectByName "oSelectPosicion" True to hoView
+                If (hoView > 0) Send NavigatePathBegin hoView False
+            End_Procedure
+        End_Object
+    End_Object
+End_Object
