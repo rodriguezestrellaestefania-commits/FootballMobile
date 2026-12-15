@@ -1,4 +1,5 @@
-﻿Use DataDict.pkg
+Use DataDict.pkg
+Use FootballNationalities.pkg
 
 Open entrenador
 Open equipo
@@ -8,6 +9,16 @@ Class centrenadorDataDictionary is a DataDictionary
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to entrenador.File_Number
+
+        Set Key_Field_State Field entrenador.ID to True
+        Set Field_Option Field entrenador.ID DD_DISPLAYONLY to True
+        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
+        Set Field_Option Field entrenador.Nombre DD_COMMIT to True
+        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+        Set Field_Option Field entrenador.Apellido DD_COMMIT to True
+        Set ParentNullAllowed equipo.File_Number to True
+        Set CascadeDeleteNull equipo.File_Number to True
+        Set Field_Value_Table Field entrenador.Nacionalidad to oFootballNationalities
 
         Set Add_Server_File to equipo.File_Number
 

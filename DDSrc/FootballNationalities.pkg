@@ -1,0 +1,69 @@
+﻿Use DataDict.pkg
+
+Open CodeType
+Open CodeMast
+
+Define C_FootballNationalityType for "FUTNACION"
+
+Object oFootballNationalities is a DescriptionValidationTable
+    Set Allow_Blank_State to True
+
+    Procedure EnsureFootballNationalities
+        String[] aNames
+        Integer i
+        Move "Alemán" to aNames[0]
+        Move "Argentino" to aNames[1]
+        Move "Belga" to aNames[2]
+        Move "Brasileño" to aNames[3]
+        Move "Colombiano" to aNames[4]
+        Move "Egipcio" to aNames[5]
+        Move "Escocés" to aNames[6]
+        Move "Esloveno" to aNames[7]
+        Move "Español" to aNames[8]
+        Move "Francés" to aNames[9]
+        Move "Húngaro" to aNames[10]
+        Move "Inglés" to aNames[11]
+        Move "Italiano" to aNames[12]
+        Move "Mozambiqueño" to aNames[13]
+        Move "Neerlandés" to aNames[14]
+        Move "Noruego" to aNames[15]
+        Move "Polaco" to aNames[16]
+        Move "Portugués" to aNames[17]
+        Move "Uruguayo" to aNames[18]
+        Begin_Transaction
+            Clear CodeType
+            Move C_FootballNationalityType to CodeType.Type
+            Find EQ CodeType by Index.1
+            If (not(Found)) Begin
+                Move "Nacionalidades de futbol" to CodeType.Description
+                SaveRecord CodeType
+            End
+            For i from 0 to (SizeOfArray(aNames) - 1)
+                Clear CodeMast
+                Move C_FootballNationalityType to CodeMast.Type
+                Move (String(i + 1)) to CodeMast.Code
+                Find EQ CodeMast by Index.1
+                If (not(Found)) Begin
+                    Move aNames[i] to CodeMast.Description
+                    SaveRecord CodeMast
+                End
+            Loop
+        End_Transaction
+    End_Procedure
+
+    Procedure Fill_List
+        String sName
+
+        Send Delete_Data
+        Clear CodeMast
+        Move C_FootballNationalityType to CodeMast.Type
+        Find GT CodeMast by Index.1
+        While (Found and CodeMast.Type = C_FootballNationalityType)
+            // The description preserves the text already stored in the football tables.
+            Move (Trim(CodeMast.Description)) to sName
+            Send Add_Table_Value sName sName
+            Find GT CodeMast by Index.1
+        Loop
+        Set Table_Loaded_State to True
+    End_Procedure
+End_Object

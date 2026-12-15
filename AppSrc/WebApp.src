@@ -8,6 +8,8 @@ Object oApplication is a cApplication
     End_Object
 End_Object
 
+Use FootballNationalities.pkg
+
 Object oWebApp is a cWebApp
     Set psTheme to "Df_Material"
     Set peAlignView to alignCenter
@@ -75,6 +77,15 @@ Object oWebApp is a cWebApp
                         Procedure OnClick
                             Forward Send OnClick
                                 Send NavigatePath
+                        End_Procedure
+                    End_Object
+
+                    Object oEntrenadoresItem is a cWebMenuItem
+                        Set psCaption to "Entrenadores"
+                        WebRegisterPath ntNavigateBegin oSelectEntrenador
+
+                        Procedure OnClick
+                            Send NavigatePath
                         End_Procedure
                     End_Object
 
@@ -176,6 +187,8 @@ Object oWebApp is a cWebApp
     Use SelectJugador.wo
     Use ZoomJugador.wo
     Use SelectPosicion.wo
+    Use SelectEntrenador.wo
+    Use ZoomEntrenador.wo
     Set phoDefaultView to oDashboard
     
     // Hide the header panel for users that are not logged in.
@@ -190,4 +203,5 @@ Object oWebApp is a cWebApp
     End_Procedure
 End_Object
 
+Send EnsureFootballNationalities of oFootballNationalities
 Send StartWebApp of oWebApp

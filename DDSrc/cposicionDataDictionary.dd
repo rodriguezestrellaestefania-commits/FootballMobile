@@ -1,4 +1,4 @@
-﻿Use DataDict.pkg
+Use DataDict.pkg
 
 Open posicion
 Open jugadorposicion
@@ -8,6 +8,11 @@ Class cposicionDataDictionary is a DataDictionary
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to posicion.File_Number
+
+        Set Key_Field_State Field posicion.ID to True
+        Set Field_Option Field posicion.ID DD_DISPLAYONLY to True
+        Set Field_Option Field posicion.Nombre DD_REQUIRED to True
+        Set Field_Option Field posicion.Nombre DD_COMMIT to True
 
         Set Add_Client_File to jugadorposicion.File_Number
 

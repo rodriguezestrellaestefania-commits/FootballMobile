@@ -1,0 +1,209 @@
+﻿
+// ZoomEntrenador.wo
+// Detalle del entrenador
+//
+
+Use cWebView.pkg
+Use cli.pkg
+Use cWebPanel.pkg
+Use cWebMenuGroup.pkg
+Use cWebMenuItem.pkg
+Use cWebForm.pkg
+Use cWebButton.pkg
+Use cWebCombo.pkg
+
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use centrenadorDataDictionary.dd
+
+Object oZoomEntrenador is a cWebView
+    Set piColumnCount to 12
+    Set psCaption to "Ficha del entrenador"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtZoom
+    Set pbShowCaption to False
+    Set Verify_Save_Msg to 0
+    Set piMaxWidth to 1024
+
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object oentrenador_DD is a centrenadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    Set Main_DD to oentrenador_DD
+    Set Server to oentrenador_DD
+
+    Object oWebMainPanel is a cWebPanel
+        Set psCSSClass to "FootballRecord"
+        Set piColumnCount to 12
+        WebSetResponsive piColumnCount rmMobile to 1
+
+        Object oentrenadorID is a cWebForm
+            Entry_Item entrenador.ID
+            Set piColumnSpan to 2
+            Set piColumnIndex to 0
+            Set peLabelPosition to lpTop
+            Set psLabel to "ID"
+        End_Object
+
+        Object oentrenadorNombre is a cWebForm
+            Entry_Item entrenador.Nombre
+            Set piColumnSpan to 6
+            Set peLabelPosition to lpTop
+            Set psLabel to "Nombre"
+        End_Object
+
+        Object oentrenadorApellido is a cWebForm
+            Entry_Item entrenador.Apellido
+            Set piColumnSpan to 6
+            Set peLabelPosition to lpTop
+            Set psLabel to "Apellido"
+        End_Object
+
+        Object oentrenadorNacionalidad is a cWebCombo
+            Entry_Item entrenador.Nacionalidad
+            Set piColumnSpan to 6
+            Set peLabelPosition to lpTop
+            Set psLabel to "Nacionalidad"
+            Set psEmptyItemDescription to "Sin indicar"
+            Set peSortItems to csDescription
+        End_Object
+
+        Object oequipoID is a cWebForm
+            Entry_Item equipo.ID
+            Set piColumnSpan to 6
+            Set peLabelPosition to lpTop
+            Set psLabel to "ID de equipo"
+            Set pbPromptButton to True
+
+            // FROM CHILD
+            WebRegisterPath ntNavigateForward oSelectEquipo
+
+            Procedure OnPrompt
+                Send NavigatePath
+            End_Procedure
+
+        End_Object
+
+        Object oDespedir is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 0
+            Set pbRender to False
+
+            Procedure OnClick
+                Send SolicitarDespido
+            End_Procedure
+        End_Object
+    End_Object
+
+    Object oActionGroup is a cWebMenuGroup
+
+        Object oSaveBtn is a cWebMenuItem
+            Set psCSSClass to "WebSaveMenuItem"
+            Set psCaption to "Guardar"
+
+            Procedure OnClick
+                Send Request_Save
+            End_Procedure
+
+        End_Object
+
+        Object oEditBtn is a cWebMenuItem
+            Set psCSSClass to "WebEditMenuItem"
+            Set psCaption to "Editar"
+
+            Procedure OnClick
+                Send ChangeEditMode True
+                Send SetActionButtons
+            End_Procedure
+
+        End_Object
+
+        Object oCancelChangesBtn is a cWebMenuItem
+            Set psCSSClass to "WebIcon_Refresh"
+            Set psCaption to "Descartar cambios"
+            Set peActionDisplay to adMenu
+
+            Procedure OnClick
+                Send RefreshRecord
+            End_Procedure
+
+        End_Object
+
+    End_Object
+
+    Procedure SetActionButtons
+        tWebNavigateData NavigateData
+        Boolean bHasRecord
+        Handle hoDD
+        Integer iEquipo
+
+        Get Server to hoDD
+        Get GetNavigateData to NavigateData
+        Get HasRecord of hoDD to bHasRecord
+        Get Field_Current_Value of oentrenador_DD Field entrenador.EquipoID to iEquipo
+
+        WebSet pbRender of oEditBtn to False
+        WebSet pbRender of oSaveBtn to False
+        WebSet pbRender of oCancelChangesBtn to False
+
+        WebSet pbRender of oDespedir to (NavigateData.bReadOnly and bHasRecord and ;
+            iEquipo > 0)
+
+        If (NavigateData.bReadOnly) Begin
+            WebSet pbRender of oEditBtn to True
+        End
+        Else Begin
+            WebSet pbRender of oSaveBtn to True
+            WebSet pbRender of oCancelChangesBtn to True
+        End
+
+    End_Procedure
+
+    Procedure OnViewSaved Handle hoServer Boolean bChanged
+        Send NavigateClose Self
+    End_Procedure
+
+    Procedure ConfirmarDespido Integer eConfirm
+        RowID riEntrenador
+        Integer iEquipo iEquipoField
+        Boolean bFound
+        tWebNavigateData NavigateData
+
+        If (eConfirm <> cmYes) Procedure_Return
+        Get GetNavigateData to NavigateData
+        If (not(NavigateData.bReadOnly)) Procedure_Return
+
+        Get CurrentRowId of oentrenador_DD to riEntrenador
+        Get Field_Current_Value of oentrenador_DD Field entrenador.EquipoID to iEquipo
+        If (IsNullRowID(riEntrenador) or iEquipo <= 0) Procedure_Return
+
+        Get_FieldNumber entrenador.EquipoID to iEquipoField
+        Begin_Transaction
+            Move (FindByRowId(entrenador.File_Number, riEntrenador)) to bFound
+            If (bFound and entrenador.EquipoID = iEquipo) Begin
+                Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number iEquipoField to True
+                SaveRecord entrenador
+            End
+        End_Transaction
+
+        Send RefreshRecord
+        Send SetActionButtons
+    End_Procedure
+    WebPublishProcedure ConfirmarDespido
+
+    Procedure SolicitarDespido
+        Send ShowYesNo Self (RefProc(ConfirmarDespido)) ;
+            "El entrenador quedará sin equipo. ¿Continuar?" "Despedir"
+    End_Procedure
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        Send SetActionButtons
+    End_Procedure
+End_Object
