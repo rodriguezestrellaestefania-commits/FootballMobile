@@ -1,0 +1,45 @@
+﻿Use cWebList.pkg
+Use cWebColumn.pkg
+Use cjugadorposicionDataDictionary.dd
+
+Class cPlayerPositionsList is a cWebList
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Handle phoPlayerDD 0
+        Set pbDataAware to False
+        Set pbShowHeader to True
+        Set psCSSClass to "MobileList"
+
+        Object oPositionName is a cWebColumn
+            Set psCaption to "Posiciones asignadas"
+            Set piWidth to 300
+        End_Object
+    End_Procedure
+
+    Procedure OnManualLoadData tWebRow[] ByRef aRows String ByRef sCurrentRowID
+        Integer iPlayerID iRow
+        Handle hoPlayerDD
+        Boolean bPositionFound
+
+        Move "" to sCurrentRowID
+        Get phoPlayerDD to hoPlayerDD
+        If (not(HasRecord(hoPlayerDD))) Procedure_Return
+        Get Field_Current_Value of hoPlayerDD Field jugador.ID to iPlayerID
+
+        Clear jugadorposicion
+        Move iPlayerID to jugadorposicion.JugadorID
+        Find GT jugadorposicion by Index.2
+        While (Found and jugadorposicion.JugadorID = iPlayerID)
+            Clear posicion
+            Move jugadorposicion.PosicionID to posicion.ID
+            Find EQ posicion by Index.1
+            Move (Found) to bPositionFound
+            If (bPositionFound) Begin
+                Move (SerializeRowID(GetRowID(posicion.File_Number))) to aRows[iRow].sRowID
+                Move posicion.Nombre to aRows[iRow].aCells[0].sValue
+                Increment iRow
+            End
+            Find GT jugadorposicion by Index.2
+        Loop
+    End_Procedure
+End_Class

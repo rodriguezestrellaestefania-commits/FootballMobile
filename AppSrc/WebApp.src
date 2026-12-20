@@ -186,6 +186,7 @@ Object oWebApp is a cWebApp
     Use ZoomLiga.wo
     Use SelectJugador.wo
     Use ZoomJugador.wo
+    Use SelectJugadorPosicion.wo
     Use SelectPosicion.wo
     Use SelectEntrenador.wo
     Use ZoomEntrenador.wo

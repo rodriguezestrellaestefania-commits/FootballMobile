@@ -1,0 +1,131 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebButton.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use cPlayerPositionsList.pkg
+
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+
+Object oSelectJugadorPosicion is a cWebView
+    Set psCaption to "Editar posiciones"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtSelect
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Set Main_DD to ojugador_DD
+    Set Server to ojugador_DD
+
+    Object oPanel is a cWebPanel
+        Set piColumnCount to 2
+        WebSetResponsive piColumnCount rmMobile to 1
+
+        Object oCatalogo is a cWebList
+            Set Server to oposicion_DD
+            Set peDbGridType to gtAllData
+            Set psCSSClass to "MobileList"
+            Set piHeight to 250
+            Set pbShowHeader to True
+
+            Object oNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Todas las posiciones"
+                Set piWidth to 300
+            End_Object
+        End_Object
+
+        Object oAsignadas is a cPlayerPositionsList
+            Set phoPlayerDD to ojugador_DD
+            Set piHeight to 250
+            Set piColumnIndex to 1
+            WebSetResponsive piColumnIndex rmMobile to 0
+        End_Object
+
+        Object oAnadir is a cWebButton
+            Set psCaption to "Añadir posición"
+            Procedure OnClick
+                String sPositionRow
+                WebGet psCurrentRowId of oCatalogo to sPositionRow
+                Send ChangeAssignment sPositionRow True
+            End_Procedure
+        End_Object
+
+        Object oQuitar is a cWebButton
+            Set psCaption to "Quitar posición"
+            Procedure OnClick
+                String sPositionRow
+                WebGet psCurrentRowId of oAsignadas to sPositionRow
+                Send ChangeAssignment sPositionRow False
+            End_Procedure
+        End_Object
+
+        Object oVolver is a cWebButton
+            Set psCaption to "Volver a la ficha"
+            Set piColumnSpan to 0
+            Procedure OnClick
+                Send NavigateClose Self
+            End_Procedure
+        End_Object
+    End_Object
+
+    Procedure ChangeAssignment String sPositionRow Boolean bAdd
+        RowID riPlayer riPosition
+        Boolean bPlayerFound bPositionFound bAssigned
+        Integer iPlayerID iPositionID
+
+        Get CurrentRowId of ojugador_DD to riPlayer
+        If (IsNullRowID(riPlayer)) Procedure_Return
+
+        If (sPositionRow = "") Begin
+            Send ShowInfoBox "Selecciona una posición." "Posiciones"
+            Procedure_Return
+        End
+
+        Move (DeserializeRowID(sPositionRow)) to riPosition
+        Begin_Transaction
+            Move (FindByRowID(jugador.File_Number, riPlayer)) to bPlayerFound
+            Move (FindByRowID(posicion.File_Number, riPosition)) to bPositionFound
+            If (bPlayerFound and bPositionFound) Begin
+                Move jugador.ID to iPlayerID
+                Move posicion.ID to iPositionID
+                Clear jugadorposicion
+                Move iPlayerID to jugadorposicion.JugadorID
+                Move iPositionID to jugadorposicion.PosicionID
+                Find EQ jugadorposicion by Index.2
+                Move (Found) to bAssigned
+
+                If (bAdd and not(bAssigned)) Begin
+                    SaveRecord jugadorposicion
+                End
+                If (not(bAdd) and bAssigned) Begin
+                    Delete jugadorposicion
+                End
+            End
+        End_Transaction
+
+        Send GridRefresh of oAsignadas
+    End_Procedure
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        Send RefreshListFromDD of oCatalogo
+        Send GridRefresh of oAsignadas
+    End_Procedure
+End_Object
