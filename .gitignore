@@ -16,3 +16,4 @@
 *.dep
 *.dbg
 *.exe.manifest
+/Data/Uploads/

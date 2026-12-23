@@ -1,0 +1,21 @@
+Use cWebView.pkg
+Use cWebGroup.pkg
+Use cWebCombo.pkg
+Use cWebButton.pkg
+Use FootballNationalities.pkg
+
+Open equipo
+Open liga
+
+Class cFootballPeopleView is a cWebView
+    Procedure Construct_Object
+        Forward Send Construct_Object
+
+        { WebProperty=Server }
+        Property String psNationalityFilter ""
+        { WebProperty=Server }
+        Property Integer piTeamFilter 0
+        { WebProperty=Server }
+        Property Integer piLeagueFilter 0
+    End_Procedure
+End_Class

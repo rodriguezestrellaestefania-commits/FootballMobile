@@ -1,0 +1,141 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebLabel.pkg
+Use cWebFileUploadButton.pkg
+Use seq_chnl.pkg
+
+External_Function FootballCreateGuid "CoCreateGuid" ole32.dll Pointer pGuid Returns Integer
+External_Function FootballGuidString "StringFromGUID2" ole32.dll Pointer pGuid Pointer pName Integer iSize Returns Integer
+External_Function FootballPublishPdf "MoveFileW" kernel32.dll WString sFrom WString sTo Returns Integer
+
+Class cFootballPdfUpload is a cWebFileUploadButton
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psDestination ""
+        Set psAccept to ".pdf,application/pdf"
+        Set pbMultiFile to False
+        Set pbNotifyIndividualFile to True
+        Set piColumnSpan to 0
+    End_Procedure
+
+    Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+        String sRoot sFolder sReserved
+        UChar[16] aGuid
+        WString wName
+        Integer iResult
+        Boolean bDirectory
+
+        If (Lowercase(Right(sFileName, 4)) <> ".pdf" or iBytes < 16 or iBytes > 10485760) Begin
+            Send ShowInfoBox "Selecciona un PDF de hasta 10 MB." "Subir PDF"
+            Function_Return ""
+        End
+
+        Get UploadFolder of (Host(Self)) True to sRoot
+        If (sRoot = "") Function_Return ""
+        Move (sRoot + "\" + psDestination(Self)) to sFolder
+        Get CreateDirectoryRecursive sFolder to bDirectory
+        If (not(bDirectory)) Begin
+            Send ShowInfoBox "No se pudo preparar la carpeta de destino." "Subir PDF"
+            Function_Return ""
+        End
+
+        Move (Repeat(Character(0), 39)) to wName
+        Move (FootballCreateGuid(AddressOf(aGuid))) to iResult
+        If (iResult <> 0) Begin
+            Send ShowInfoBox "No se pudo preparar el archivo de subida." "Subir PDF"
+            Function_Return ""
+        End
+        Move (FootballGuidString(AddressOf(aGuid), AddressOf(wName), 39)) to iResult
+        If (iResult <> 39) Function_Return ""
+        Move wName to sReserved
+        Function_Return (sFolder + "\" + Mid(sReserved, 36, 2) + ".part")
+    End_Function
+
+    Function IsPdfFile String sPath Returns Boolean
+        Integer iChannel iSize iTail iXref iEof
+        String sHeader sTail
+
+        Move (Seq_New_Channel()) to iChannel
+        If (iChannel = DF_SEQ_CHANNEL_NOT_AVAILABLE) Function_Return False
+        Direct_Input channel iChannel ("binary:" + sPath)
+        If (not(SeqEof)) Begin
+            Get_Channel_Size iChannel to iSize
+            If (iSize >= 16 and iSize <= 10485760) Begin
+                Read_Block channel iChannel sHeader 8
+                Move (2048 min iSize) to iTail
+                Set_Channel_Position iChannel to (iSize - iTail)
+                Read_Block channel iChannel sTail iTail
+            End
+            Close_Input channel iChannel
+        End
+        Send Seq_Release_Channel iChannel
+
+        Move (Pos("startxref", sTail)) to iXref
+        Move (Pos("%%EOF", sTail)) to iEof
+        Function_Return ((Left(sHeader, 7) = "%PDF-1." or Left(sHeader, 7) = "%PDF-2.") and ;
+            iXref > 0 and iEof > iXref)
+    End_Function
+
+    Procedure OnFileFinished String sFileName String sLocalPath
+        Boolean bValid
+        Integer iMoved
+        If (sLocalPath = "") Procedure_Return
+
+        Get IsPdfFile sLocalPath to bValid
+        If (not(bValid)) Begin
+            EraseFile sLocalPath
+            Send ShowInfoBox "El archivo no tiene una estructura PDF válida." "Subir PDF"
+            Procedure_Return
+        End
+
+        Move (FootballPublishPdf(sLocalPath, Left(sLocalPath, Length(sLocalPath) - 5) + ".pdf")) to iMoved
+        If (iMoved = 0) Begin
+            EraseFile sLocalPath
+            Send ShowInfoBox "No se pudo guardar el PDF." "Subir PDF"
+            Procedure_Return
+        End
+        Send ShowInfoBox ("PDF guardado en la carpeta " + psDestination(Self) + ".") "Subir PDF"
+    End_Procedure
+End_Class
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir PDF"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtUndefined
+    Set pbShowCaption to False
+    Set piMaxWidth to 900
+
+    Object oPanel is a cWebPanel
+        Set piColumnCount to 2
+        WebSetResponsive piColumnCount rmMobile to 1
+
+        Object oBlanco is a cWebGroup
+            Set psCaption to "Blanco"
+
+            Object oDropHint is a cWebLabel
+                Set psCaption to "Arrastra aquí un PDF"
+                Set piColumnSpan to 0
+            End_Object
+            Object oSubirBlanco is a cFootballPdfUpload
+                Set psCaption to "Seleccionar PDF"
+                Set psDestination to "blanco"
+                Set phoDropZone to oBlanco
+            End_Object
+        End_Object
+
+        Object oNegro is a cWebGroup
+            Set psCaption to "Negro"
+
+            Object oDropHint is a cWebLabel
+                Set psCaption to "Arrastra aquí un PDF"
+                Set piColumnSpan to 0
+            End_Object
+            Object oSubirNegro is a cFootballPdfUpload
+                Set psCaption to "Seleccionar PDF"
+                Set psDestination to "negro"
+                Set phoDropZone to oNegro
+            End_Object
+        End_Object
+    End_Object
+End_Object

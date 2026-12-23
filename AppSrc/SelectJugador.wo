@@ -3,7 +3,7 @@
 // Jugadores
 //
 
-Use cWebView.pkg
+Use cFootballPeopleFilters.pkg
 Use cWebList.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
@@ -14,7 +14,7 @@ Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use cjugadorDataDictionary.dd
 
-Object oSelectJugador is a cWebView
+Object oSelectJugador is a cFootballPeopleView
     Set psCaption to "Jugadores"
     Set peWebViewStyle to wvsDrilldown
     Set peViewType to vtSelect
@@ -31,10 +31,29 @@ Object oSelectJugador is a cWebView
 
     Object ojugador_DD is a cjugadorDataDictionary
         Set DDO_Server to oequipo_DD
+        Set pbUseDDSQLFilters to True
+
+        Procedure OnConstrain
+            String sNationality sLeagueFilter
+            Integer iTeam iLeague
+
+            Forward Send OnConstrain
+            WebGet psNationalityFilter of (Parent(Self)) to sNationality
+            WebGet piTeamFilter of (Parent(Self)) to iTeam
+            WebGet piLeagueFilter of (Parent(Self)) to iLeague
+            If (sNationality <> "") Constrain jugador.Nacionalidad eq sNationality
+            If (iTeam > 0) Constrain jugador.EquipoID eq iTeam
+            If (iLeague > 0) Begin
+                Move ("EquipoID IN (SELECT ID FROM equipo WHERE LigaID = " + String(iLeague) + ")") to sLeagueFilter
+            End
+            Set psSQLFilter to sLeagueFilter
+        End_Procedure
     End_Object
 
     Set Main_DD to ojugador_DD
     Set Server to ojugador_DD
+
+    #Include FootballPeopleFilters.inc
 
     Object oList is a cWebList
         Set piColumnSpan to 0
@@ -157,6 +176,15 @@ Object oSelectJugador is a cWebView
         End_Object
 
     End_Object
+
+    Procedure ApplyPeopleFilters String sNationality Integer iTeam Integer iLeague
+        WebSet psNationalityFilter to sNationality
+        WebSet piTeamFilter to iTeam
+        WebSet piLeagueFilter to iLeague
+        Send RebuildAllConstraints of ojugador_DD
+        Send Clear of ojugador_DD
+        Send RefreshListFromDD of oList
+    End_Procedure
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
 
